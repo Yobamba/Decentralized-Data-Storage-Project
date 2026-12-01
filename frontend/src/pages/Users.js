@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import CardGroup from "react-bootstrap/CardGroup";
 import Row from "react-bootstrap/Row";
 import axios from "axios";
-import { Listy } from "antd";
+import { List, Flex, Tag } from "antd";
 
 export default function App() {
   const [users, setUsers] = useState([]);
@@ -27,11 +27,23 @@ export default function App() {
   return (
     <div className="container pt-5 pb-5">
       <h2>Users Page</h2>
-      <ul>
-        {users.map((user, index) => {
-          return <li key={index}>{user.nome}</li>;
-        })}
-      </ul>
+      <List
+        dataSource={users}
+        renderItem={(item) => (
+          <List.Item key={item._id}>
+            <Flex gap="middle" align="center">
+              <span style={{ flex: "0 0 100px" }}>{item.name}</span>
+              <span style={{ flex: "0 0 220px" }}>{item.email}</span>
+              <span style={{ flex: "0 0 480px" }}>{item.address}</span>
+              {item.status && (
+                <Tag color={item.status === "Active" ? "green" : "default"}>
+                  {item.status}
+                </Tag>
+              )}
+            </Flex>
+          </List.Item>
+        )}
+      />
 
       <CardGroup>
         <Row xs={1} md={2} className="d-flex justify-content-around"></Row>
