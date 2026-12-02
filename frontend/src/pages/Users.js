@@ -2,7 +2,9 @@ import React, { useState, useEffect } from "react";
 import CardGroup from "react-bootstrap/CardGroup";
 import Row from "react-bootstrap/Row";
 import axios from "axios";
-import { List, Flex, Tag } from "antd";
+import { Flex, Card } from "antd";
+import { HeartOutlined, ShareAltOutlined, EditOutlined } from "@ant-design/icons";
+
 
 export default function App() {
   const [users, setUsers] = useState([]);
@@ -24,10 +26,28 @@ export default function App() {
     getUsers();
   }, []);
 
+  const actions = [
+    <HeartOutlined key="heart" style={{ color: '#ff6b6b' }} />,
+    <ShareAltOutlined key="share" style={{ color: '#4ecdc4' }} />,
+    <EditOutlined key="edit" style={{ color: '#45b7d1' }} />,
+  ];
+
   return (
     <div className="container pt-5 pb-5">
-      <h2>Users Page</h2>
-      <List
+      <h2>Users Page7</h2>
+      <Flex gap="medium">
+        {users.map((user) => (
+          <Card key={user._id} title={user.name} style={{ width: 300 }} actions={actions}>
+            <p>Email: {user.email}</p>
+            <p>Age: {user.idade}</p>
+            <p>Address: {user.address}</p>
+            {user.status && (
+              <p>Status: {user.status}</p>
+            )}
+          </Card>
+        ))}
+      </Flex>
+      {/* <List
         dataSource={users}
         renderItem={(item) => (
           <List.Item key={item._id}>
@@ -47,7 +67,7 @@ export default function App() {
 
       <CardGroup>
         <Row xs={1} md={2} className="d-flex justify-content-around"></Row>
-      </CardGroup>
+      </CardGroup> */}
     </div>
   );
 }
