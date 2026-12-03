@@ -28,6 +28,11 @@ const router = express.Router();
  *     responses:
  *       '200':
  *         description: A list of users
+ *         headers:
+ *           X-Total-Count:
+ *             description: Total number of users
+ *             schema:
+ *               type: integer
  *         content:
  *           application/json:
  *             schema:
@@ -56,13 +61,19 @@ router.get("/", async (req, res) => {
   }
 
   try {
-    const results = await db
-      .collection("users")
-      .find({})
-      .limit(limit)
-      .skip((page - 1) * limit)
-      .sort({ id: 1 })
-      .toArray();
+    const collection = db.collection("users");
+    const [results, total] = await Promise.all([
+      collection
+        .find({})
+        .limit(limit)
+        .skip((page - 1) * limit)
+        .sort({ id: 1 })
+        .toArray(),
+      collection.countDocuments({}),
+    ]);
+
+    res.set("Access-Control-Expose-Headers", "X-Total-Count");
+    res.set("X-Total-Count", String(total));
     res.status(200).send(results);
   } catch (error) {
     console.error(error);

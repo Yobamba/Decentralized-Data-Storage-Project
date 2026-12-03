@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import CardGroup from "react-bootstrap/CardGroup";
 import Row from "react-bootstrap/Row";
 import axios from "axios";
-import { Flex, Card } from "antd";
+import { Flex, Card, Pagination } from "antd";
 import {
   HeartOutlined,
   ShareAltOutlined,
@@ -11,14 +11,19 @@ import {
 
 export default function App() {
   const [users, setUsers] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [total, setTotal] = useState(0);
+
   useEffect(() => {
     const getUsers = async () => {
       try {
-        const result = await axios.get(
-          "http://localhost:3000/users?page=1&limit=20",
-        );
+        const result = await axios.get("http://localhost:3000/users", {
+          params: { page, limit: pageSize },
+        });
 
         setUsers(result.data);
+        setTotal(Number(result.headers["x-total-count"]));
 
         console.log("Result: ", result.data);
       } catch (err) {
@@ -27,7 +32,9 @@ export default function App() {
     };
 
     getUsers();
-  }, []);
+  }, [page, pageSize]);
+
+  console.log(users.length);
 
   const actions = [
     <HeartOutlined key="heart" style={{ color: "#ff6b6b" }} />,
@@ -53,27 +60,18 @@ export default function App() {
           </Card>
         ))}
       </Flex>
-      {/* <List
-        dataSource={users}
-        renderItem={(item) => (
-          <List.Item key={item._id}>
-            <Flex gap="middle" align="center">
-              <span style={{ flex: "0 0 100px" }}>{item.name}</span>
-              <span style={{ flex: "0 0 220px" }}>{item.email}</span>
-              <span style={{ flex: "0 0 480px" }}>{item.address}</span>
-              {item.status && (
-                <Tag color={item.status === "Active" ? "green" : "default"}>
-                  {item.status}
-                </Tag>
-              )}
-            </Flex>
-          </List.Item>
-        )}
+      <Pagination
+        current={page}
+        total={total}
+        showTotal={(total, range) =>
+          `${range[0]}-${range[1]} of ${total} items`
+        }
+        pageSize={pageSize}
+        onChange={(nextPage, nextPageSize) => {
+          setPage(nextPage);
+          setPageSize(nextPageSize);
+        }}
       />
-
-      <CardGroup>
-        <Row xs={1} md={2} className="d-flex justify-content-around"></Row>
-      </CardGroup> */}
     </div>
   );
 }
