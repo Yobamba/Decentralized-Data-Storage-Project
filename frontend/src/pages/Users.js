@@ -3,8 +3,11 @@ import CardGroup from "react-bootstrap/CardGroup";
 import Row from "react-bootstrap/Row";
 import axios from "axios";
 import { Flex, Card } from "antd";
-import { HeartOutlined, ShareAltOutlined, EditOutlined } from "@ant-design/icons";
-
+import {
+  HeartOutlined,
+  ShareAltOutlined,
+  EditOutlined,
+} from "@ant-design/icons";
 
 export default function App() {
   const [users, setUsers] = useState([]);
@@ -27,23 +30,26 @@ export default function App() {
   }, []);
 
   const actions = [
-    <HeartOutlined key="heart" style={{ color: '#ff6b6b' }} />,
-    <ShareAltOutlined key="share" style={{ color: '#4ecdc4' }} />,
-    <EditOutlined key="edit" style={{ color: '#45b7d1' }} />,
+    <HeartOutlined key="heart" style={{ color: "#ff6b6b" }} />,
+    <ShareAltOutlined key="share" style={{ color: "#4ecdc4" }} />,
+    <EditOutlined key="edit" style={{ color: "#45b7d1" }} />,
   ];
 
   return (
     <div className="container pt-5 pb-5">
-      <h2>Users Page7</h2>
-      <Flex gap="medium">
+      <h2>Users Page8</h2>
+      <Flex gap="medium" style={{ flexWrap: "wrap" }}>
         {users.map((user) => (
-          <Card key={user._id} title={user.name} style={{ width: 300 }} actions={actions}>
+          <Card
+            key={user._id}
+            title={user.name}
+            style={{ width: 300 }}
+            actions={actions}
+          >
             <p>Email: {user.email}</p>
             <p>Age: {user.idade}</p>
             <p>Address: {user.address}</p>
-            {user.status && (
-              <p>Status: {user.status}</p>
-            )}
+            {user.status && <p>Status: {user.status}</p>}
           </Card>
         ))}
       </Flex>
