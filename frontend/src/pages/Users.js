@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from "react";
-import CardGroup from "react-bootstrap/CardGroup";
-import Row from "react-bootstrap/Row";
 import axios from "axios";
 import { Flex, Card, Pagination } from "antd";
 import {
