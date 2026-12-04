@@ -12,6 +12,7 @@ import {
   Popconfirm,
 } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { Link } from "react-router-dom";
 
 export default function App() {
   const [users, setUsers] = useState([]);
@@ -97,7 +98,7 @@ export default function App() {
         {users.map((user) => (
           <Card
             key={user._id}
-            title={user.nome}
+            title={<Link to={`/users/${user._id}`}>{user.nome}</Link>}
             style={{ width: 300 }}
             actions={[
               <Button

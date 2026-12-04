@@ -17,7 +17,8 @@ import Events from "./pages/Events";
 import Users from "./pages/Users";
 import Event from "./pages/Event";
 import Footer from "./components/Footer";
-import AnimePage from "./pages/AnimePage";
+import Animes from "./pages/Animes";
+import UserPage from "./pages/UserPage";
 
 function App() {
   const [userData, setUserData] = useState(undefined);
@@ -38,10 +39,9 @@ function App() {
         <Navigation />
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/events" element={<Events />} />
+          <Route path="/animes" element={<Animes />} />
           <Route path="/users" element={<Users />} />
-          <Route path="/users/:id" element={<AnimePage />} />
-          <Route path="/event/:id" element={<Event />} />
+          <Route path="/users/:id" element={<UserPage />} />
         </Routes>
         <Footer />
       </Router>

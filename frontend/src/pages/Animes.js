@@ -12,7 +12,7 @@ import {
 } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 
-const AnimePage = () => {
+const Animes = () => {
   const [anime, setAnime] = useState([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -235,4 +235,4 @@ const AnimePage = () => {
   );
 };
 
-export default AnimePage;
+export default Animes;
