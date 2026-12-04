@@ -1,17 +1,27 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Flex, Card, Pagination } from "antd";
 import {
-  HeartOutlined,
-  ShareAltOutlined,
-  EditOutlined,
-} from "@ant-design/icons";
+  Flex,
+  Card,
+  Pagination,
+  Button,
+  Input,
+  InputNumber,
+  Switch,
+  message,
+} from "antd";
+import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 
 export default function App() {
   const [users, setUsers] = useState([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [total, setTotal] = useState(0);
+  const [editingUserId, setEditingUserId] = useState(null);
+  const [editValues, setEditValues] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [messageApi, messageContextHolder] = message.useMessage();
 
   useEffect(() => {
     const getUsers = async () => {
@@ -30,35 +40,161 @@ export default function App() {
     };
 
     getUsers();
-  }, [page, pageSize]);
+  }, [page, pageSize, refreshKey]);
 
-  console.log(users.length);
+  const startEditing = (user) => {
+    setEditingUserId(user._id);
+    setEditValues({
+      nome: user.nome ?? "",
+      email: user.email ?? "",
+      idade: user.idade,
+      cidade: user.cidade ?? "",
+      distrito: user.distrito ?? "",
+      pais: user.pais ?? "",
+      data_registo: user.data_registo ?? "",
+      activo: user.activo ?? false,
+    });
+  };
 
-  const actions = [
-    <HeartOutlined key="heart" style={{ color: "#ff6b6b" }} />,
-    <ShareAltOutlined key="share" style={{ color: "#4ecdc4" }} />,
-    <EditOutlined key="edit" style={{ color: "#45b7d1" }} />,
-  ];
+  const saveUser = async () => {
+    setSaving(true);
+    try {
+      await axios.put(
+        `http://localhost:3000/users/${editingUserId}`,
+        editValues,
+      );
+      setEditingUserId(null);
+      setRefreshKey((key) => key + 1);
+      messageApi.success("User updated");
+    } catch (err) {
+      messageApi.error(err.response?.data?.error ?? "Could not update user");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="container pt-5 pb-5">
+      {messageContextHolder}
       <h2>Users Page8</h2>
       <Flex gap="medium" style={{ flexWrap: "wrap" }}>
         {users.map((user) => (
           <Card
             key={user._id}
-            title={user.name}
+            title={user.nome}
             style={{ width: 300 }}
-            actions={actions}
+            actions={[
+              <Button
+                key="edit"
+                type="text"
+                aria-label={`Edit ${user.nome}`}
+                icon={<EditOutlined style={{ color: "#45b7d1" }} />}
+                onClick={() => startEditing(user)}
+              />,
+              <DeleteOutlined key="delete" style={{ color: "#ff6b6b" }} />,
+            ]}
           >
-            <p>Email: {user.email}</p>
-            <p>Age: {user.idade}</p>
-            <p>Address: {user.address}</p>
-            {user.status && <p>Status: {user.status}</p>}
+            {editingUserId === user._id ? (
+              <Flex vertical gap="small">
+                <Input
+                  aria-label="nome"
+                  placeholder="nome"
+                  value={editValues.nome}
+                  onChange={(event) =>
+                    setEditValues({ ...editValues, nome: event.target.value })
+                  }
+                />
+                <Input
+                  aria-label="Email"
+                  placeholder="Email"
+                  value={editValues.email}
+                  onChange={(event) =>
+                    setEditValues({ ...editValues, email: event.target.value })
+                  }
+                />
+                <InputNumber
+                  aria-label="Age"
+                  placeholder="Age"
+                  min={0}
+                  style={{ width: "100%" }}
+                  value={editValues.idade}
+                  onChange={(idade) => setEditValues({ ...editValues, idade })}
+                />
+                <Input
+                  aria-label="City"
+                  placeholder="City"
+                  value={editValues.cidade}
+                  onChange={(event) =>
+                    setEditValues({ ...editValues, cidade: event.target.value })
+                  }
+                />
+                <Input
+                  aria-label="District"
+                  placeholder="District"
+                  value={editValues.distrito}
+                  onChange={(event) =>
+                    setEditValues({
+                      ...editValues,
+                      distrito: event.target.value,
+                    })
+                  }
+                />
+                <Input
+                  aria-label="Country"
+                  placeholder="Country"
+                  value={editValues.pais}
+                  onChange={(event) =>
+                    setEditValues({ ...editValues, pais: event.target.value })
+                  }
+                />
+                <Input
+                  aria-label="Registration date"
+                  type="date"
+                  value={editValues.data_registo}
+                  onChange={(event) =>
+                    setEditValues({
+                      ...editValues,
+                      data_registo: event.target.value,
+                    })
+                  }
+                />
+                <Flex align="center" gap="small">
+                  <Switch
+                    aria-label="Active"
+                    checked={editValues.activo}
+                    onChange={(activo) =>
+                      setEditValues({ ...editValues, activo })
+                    }
+                  />
+                  Active
+                </Flex>
+                <Flex gap="small">
+                  <Button type="primary" loading={saving} onClick={saveUser}>
+                    Save
+                  </Button>
+                  <Button onClick={() => setEditingUserId(null)}>Cancel</Button>
+                </Flex>
+              </Flex>
+            ) : (
+              <>
+                <p>Email: {user.email}</p>
+                <p>Age: {user.idade}</p>
+                <p>
+                  Address:{" "}
+                  {[user.cidade, user.distrito, user.pais]
+                    .filter(Boolean)
+                    .join(", ") || user.address}
+                </p>
+                {user.activo !== undefined && (
+                  <p>Status: {user.activo ? "Active" : "Inactive"}</p>
+                )}
+              </>
+            )}
           </Card>
         ))}
       </Flex>
       <Pagination
+        style={{ padding: "16px 0" }}
         current={page}
         total={total}
         showTotal={(total, range) =>

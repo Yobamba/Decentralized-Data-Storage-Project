@@ -345,7 +345,7 @@ router.post("/", async (req, res) => {
  *           schema:
  *             type: object
  *             properties:
- *               name:
+ *               nome:
  *                 type: string
  *               email:
  *                 type: string
@@ -393,15 +393,15 @@ router.post("/", async (req, res) => {
  */
 router.put("/:id", async (req, res) => {
   const userObjectId = req.params.id;
-  const { name, email, idade, cidade, distrito, pais, data_registo, activo } =
+  const { nome, email, idade, cidade, distrito, pais, data_registo, activo } =
     req.body ?? {};
 
   if (!/^[0-9a-fA-F]{24}$/.test(userObjectId)) {
     return res.status(400).send({ error: "Invalid user ObjectId" });
   }
 
-  if (name !== undefined && (typeof name !== "string" || !name.trim())) {
-    return res.status(400).send({ error: "Invalid name" });
+  if (nome !== undefined && (typeof nome !== "string" || !nome.trim())) {
+    return res.status(400).send({ error: "Invalid nome" });
   }
 
   if (email !== undefined && (typeof email !== "string" || !email.trim())) {
@@ -444,7 +444,7 @@ router.put("/:id", async (req, res) => {
   try {
     const collection = db.collection("users");
     const updates = {};
-    if (name !== undefined) updates.name = name.trim();
+    if (nome !== undefined) updates.nome = nome.trim();
     if (email !== undefined) updates.email = email.trim().toLowerCase();
     if (idade !== undefined) updates.idade = idade;
     if (cidade !== undefined) updates.cidade = cidade.trim();
