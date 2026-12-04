@@ -98,6 +98,7 @@ export default function App() {
         {users.map((user) => (
           <Card
             key={user._id}
+            className="user-card"
             title={<Link to={`/users/${user._id}`}>{user.nome}</Link>}
             style={{ width: 300 }}
             actions={[

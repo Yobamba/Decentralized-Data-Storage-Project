@@ -7,6 +7,19 @@
   max-width: 1200px;
 }
 
+.user-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-card > .ant-card-body {
+  flex: 1;
+}
+
+.user-card > .ant-card-actions {
+  margin-top: auto;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .App-logo {
     animation: App-logo-spin infinite 20s linear;
