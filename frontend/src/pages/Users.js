@@ -9,6 +9,7 @@ import {
   InputNumber,
   Switch,
   message,
+  Popconfirm,
 } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 
@@ -73,6 +74,21 @@ export default function App() {
     }
   };
 
+  const deleteUser = async (user) => {
+    try {
+      await axios.delete(`http://localhost:3000/users/${user._id}`);
+      messageApi.success("User deleted");
+
+      if (users.length === 1 && page > 1) {
+        setPage((currentPage) => currentPage - 1);
+      } else {
+        setRefreshKey((key) => key + 1);
+      }
+    } catch (err) {
+      messageApi.error(err.response?.data?.error ?? "Could not delete user");
+    }
+  };
+
   return (
     <div className="container pt-5 pb-5">
       {messageContextHolder}
@@ -91,7 +107,21 @@ export default function App() {
                 icon={<EditOutlined style={{ color: "#45b7d1" }} />}
                 onClick={() => startEditing(user)}
               />,
-              <DeleteOutlined key="delete" style={{ color: "#ff6b6b" }} />,
+              <Popconfirm
+                key="delete"
+                title={`Delete ${user.nome}?`}
+                description="This action cannot be undone."
+                okText="Delete"
+                okButtonProps={{ danger: true }}
+                onConfirm={() => deleteUser(user)}
+              >
+                <Button
+                  type="text"
+                  danger
+                  aria-label={`Delete ${user.nome}`}
+                  icon={<DeleteOutlined />}
+                />
+              </Popconfirm>,
             ]}
           >
             {editingUserId === user._id ? (
