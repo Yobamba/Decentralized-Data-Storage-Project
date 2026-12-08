@@ -4,13 +4,19 @@ import {
   Button,
   Card,
   Flex,
+  Form,
   Input,
   InputNumber,
   message,
   Pagination,
   Popconfirm,
+  Tooltip,
 } from "antd";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  FolderAddOutlined,
+} from "@ant-design/icons";
 import { Link } from "react-router-dom";
 
 const Animes = () => {
@@ -21,8 +27,11 @@ const Animes = () => {
   const [editingAnimeId, setEditingAnimeId] = useState(null);
   const [editValues, setEditValues] = useState({});
   const [saving, setSaving] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createFormVisible, setCreateFormVisible] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [messageApi, messageContextHolder] = message.useMessage();
+  const [createForm] = Form.useForm();
 
   useEffect(() => {
     const getAnime = async () => {
@@ -72,6 +81,27 @@ const Animes = () => {
     }
   };
 
+  const createAnime = async (values) => {
+    setCreating(true);
+    try {
+      const animeData = Object.fromEntries(
+        Object.entries(values).filter(
+          ([, value]) => value !== undefined && value !== "",
+        ),
+      );
+      await axios.post("http://localhost:3000/anime", animeData);
+      createForm.resetFields();
+      setCreateFormVisible(false);
+      setPage(1);
+      setRefreshKey((key) => key + 1);
+      messageApi.success("Anime created");
+    } catch (error) {
+      messageApi.error(error.response?.data?.error ?? "Could not create anime");
+    } finally {
+      setCreating(false);
+    }
+  };
+
   const deleteAnime = async (item) => {
     try {
       await axios.delete(`http://localhost:3000/anime/${item._id}`);
@@ -94,7 +124,72 @@ const Animes = () => {
   return (
     <div className="container pt-5 pb-5">
       {messageContextHolder}
-      <h2>Anime</h2>
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <h2>Anime</h2>
+        <Tooltip title={createFormVisible ? "Close form" : "Create anime"}>
+          <Button
+            type="primary"
+            aria-label={
+              createFormVisible ? "Close create anime form" : "Create anime"
+            }
+            aria-expanded={createFormVisible}
+            aria-controls="create-anime-form"
+            icon={<FolderAddOutlined />}
+            onClick={() => setCreateFormVisible((visible) => !visible)}
+          />
+        </Tooltip>
+      </div>
+      {createFormVisible && (
+        <Card
+          id="create-anime-form"
+          title="Create anime"
+          style={{ maxWidth: 700, marginBottom: 24 }}
+        >
+          <Form form={createForm} layout="vertical" onFinish={createAnime}>
+            <Form.Item
+              label="Title"
+              name="titulo"
+              rules={[{ required: true, message: "Enter an anime title" }]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item label="Genre" name="genero">
+              <Input />
+            </Form.Item>
+            <Form.Item label="Release year" name="ano_lancamento">
+              <InputNumber min={0} precision={0} style={{ width: "100%" }} />
+            </Form.Item>
+            <Form.Item label="Studio" name="estudio">
+              <Input />
+            </Form.Item>
+            <Form.Item label="Episodes" name="episodios">
+              <InputNumber min={0} precision={0} style={{ width: "100%" }} />
+            </Form.Item>
+            <Form.Item label="IMDb rating" name="classificacao_imdb">
+              <InputNumber
+                min={0}
+                max={10}
+                step={0.1}
+                style={{ width: "100%" }}
+              />
+            </Form.Item>
+            <Form.Item label="Original language" name="idioma_original">
+              <Input />
+            </Form.Item>
+            <Form.Item label="Popularity" name="popularidade">
+              <Input />
+            </Form.Item>
+            <Flex gap="small">
+              <Button type="primary" htmlType="submit" loading={creating}>
+                Create anime
+              </Button>
+              <Button onClick={() => setCreateFormVisible(false)}>
+                Cancel
+              </Button>
+            </Flex>
+          </Form>
+        </Card>
+      )}
       <Flex gap="medium" style={{ flexWrap: "wrap" }}>
         {anime.map((item) => (
           <Card

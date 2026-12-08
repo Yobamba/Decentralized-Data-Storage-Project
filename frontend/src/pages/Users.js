@@ -5,13 +5,19 @@ import {
   Card,
   Pagination,
   Button,
+  Form,
   Input,
   InputNumber,
   Switch,
   message,
   Popconfirm,
+  Tooltip,
 } from "antd";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  FolderAddOutlined,
+} from "@ant-design/icons";
 import { Link } from "react-router-dom";
 
 export default function App() {
@@ -22,8 +28,11 @@ export default function App() {
   const [editingUserId, setEditingUserId] = useState(null);
   const [editValues, setEditValues] = useState({});
   const [saving, setSaving] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createFormVisible, setCreateFormVisible] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [messageApi, messageContextHolder] = message.useMessage();
+  const [createForm] = Form.useForm();
 
   useEffect(() => {
     const getUsers = async () => {
@@ -47,7 +56,7 @@ export default function App() {
   const startEditing = (user) => {
     setEditingUserId(user._id);
     setEditValues({
-      nome: user.nome ?? "",
+      nome: user.nome ?? user.name ?? "",
       email: user.email ?? "",
       idade: user.idade,
       cidade: user.cidade ?? "",
@@ -56,6 +65,22 @@ export default function App() {
       data_registo: user.data_registo ?? "",
       activo: user.activo ?? false,
     });
+  };
+
+  const createUser = async ({ name, email }) => {
+    setCreating(true);
+    try {
+      await axios.post("http://localhost:3000/users", { name, email });
+      createForm.resetFields();
+      setCreateFormVisible(false);
+      setPage(Math.max(1, Math.ceil((total + 1) / pageSize)));
+      setRefreshKey((key) => key + 1);
+      messageApi.success("User created");
+    } catch (err) {
+      messageApi.error(err.response?.data?.error ?? "Could not create user");
+    } finally {
+      setCreating(false);
+    }
   };
 
   const saveUser = async () => {
@@ -93,25 +118,76 @@ export default function App() {
   return (
     <div className="container pt-5 pb-5">
       {messageContextHolder}
-      <h2>Users Page8</h2>
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <h2>Users</h2>
+        <Tooltip title={createFormVisible ? "Close form" : "Create user"}>
+          <Button
+            type="primary"
+            aria-label={
+              createFormVisible ? "Close create user form" : "Create user"
+            }
+            aria-expanded={createFormVisible}
+            aria-controls="create-user-form"
+            icon={<FolderAddOutlined />}
+            onClick={() => setCreateFormVisible((visible) => !visible)}
+          />
+        </Tooltip>
+      </div>
+      {createFormVisible && (
+        <Card
+          id="create-user-form"
+          title="Create user"
+          style={{ maxWidth: 700, marginBottom: 24 }}
+        >
+          <Form form={createForm} layout="vertical" onFinish={createUser}>
+            <Form.Item
+              label="Name"
+              name="name"
+              rules={[{ required: true, message: "Enter a name" }]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item
+              label="Email"
+              name="email"
+              rules={[
+                { required: true, message: "Enter an email address" },
+                { type: "email", message: "Enter a valid email address" },
+              ]}
+            >
+              <Input />
+            </Form.Item>
+            <Flex gap="small">
+              <Button type="primary" htmlType="submit" loading={creating}>
+                Create user
+              </Button>
+              <Button onClick={() => setCreateFormVisible(false)}>
+                Cancel
+              </Button>
+            </Flex>
+          </Form>
+        </Card>
+      )}
       <Flex gap="medium" style={{ flexWrap: "wrap" }}>
         {users.map((user) => (
           <Card
             key={user._id}
             className="user-card"
-            title={<Link to={`/user/${user._id}`}>{user.nome}</Link>}
+            title={
+              <Link to={`/user/${user._id}`}>{user.nome ?? user.name}</Link>
+            }
             style={{ width: 300 }}
             actions={[
               <Button
                 key="edit"
                 type="text"
-                aria-label={`Edit ${user.nome}`}
+                aria-label={`Edit ${user.nome ?? user.name}`}
                 icon={<EditOutlined style={{ color: "#45b7d1" }} />}
                 onClick={() => startEditing(user)}
               />,
               <Popconfirm
                 key="delete"
-                title={`Delete ${user.nome}?`}
+                title={`Delete ${user.nome ?? user.name}?`}
                 description="This action cannot be undone."
                 okText="Delete"
                 okButtonProps={{ danger: true }}
@@ -120,7 +196,7 @@ export default function App() {
                 <Button
                   type="text"
                   danger
-                  aria-label={`Delete ${user.nome}`}
+                  aria-label={`Delete ${user.nome ?? user.name}`}
                   icon={<DeleteOutlined />}
                 />
               </Popconfirm>,
