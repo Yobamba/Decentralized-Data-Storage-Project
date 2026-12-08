@@ -11,6 +11,7 @@ import {
   Popconfirm,
 } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { Link } from "react-router-dom";
 
 const Animes = () => {
   const [anime, setAnime] = useState([]);
@@ -98,7 +99,7 @@ const Animes = () => {
         {anime.map((item) => (
           <Card
             key={item._id}
-            title={item.titulo}
+            title={<Link to={`/animes/${item._id}`}>{item.titulo}</Link>}
             style={{ width: 300 }}
             actions={[
               <Button
