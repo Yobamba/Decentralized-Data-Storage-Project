@@ -16,8 +16,8 @@ export default function App() {
             em Engenharia de Telecomunicações e Informática (METI)
           </p>
           <p className="lead">
-            <a className="btn btn-primary btn-lg" href="/events" role="button">
-              Events &rarr;
+            <a className="btn btn-primary btn-lg" href="/animes" role="button">
+              Animes &rarr;
             </a>
             <a
               className="btn btn-primary btn-lg ms-1"
@@ -42,7 +42,7 @@ export default function App() {
                 Inside /user/:id page create button to delete user from database
               </li>
               <li>Add a button to submit a review</li>
-              <li>Save a digital transaction proof of a rating</li>
+              {/* <li>Save a digital transaction proof of a rating</li> */}
             </ul>
           </div>
           <div className="col-md-4">
