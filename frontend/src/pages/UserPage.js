@@ -1,13 +1,26 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Alert, Card, Descriptions, Flex, List, Spin } from "antd";
-import { Link, useParams } from "react-router-dom";
+import {
+  Alert,
+  Card,
+  Descriptions,
+  Flex,
+  List,
+  Spin,
+  Button,
+  message,
+  Popconfirm,
+} from "antd";
+import { DeleteOutlined } from "@ant-design/icons";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 const UserPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [messageApi, messageContextHolder] = message.useMessage();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -37,6 +50,15 @@ const UserPage = () => {
     return () => controller.abort();
   }, [id]);
 
+  const deleteUser = async (user) => {
+    try {
+      await axios.delete(`http://localhost:3000/users/${user._id}`);
+      navigate("/users");
+    } catch (err) {
+      messageApi.error(err.response?.data?.error ?? "Could not delete user");
+    }
+  };
+
   if (loading) {
     return (
       <Flex justify="center" className="container pt-5 pb-5">
@@ -63,10 +85,28 @@ const UserPage = () => {
 
   return (
     <main className="container pt-5 pb-5">
+      {messageContextHolder}
       <p>
         <Link to="/users">Back to users</Link>
       </p>
-      <h2>{userName}</h2>
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <h2>{userName}</h2>
+        <Popconfirm
+          key="delete"
+          title={`Delete ${user.nome}?`}
+          description="This action cannot be undone."
+          okText="Delete"
+          okButtonProps={{ danger: true }}
+          onConfirm={() => deleteUser(user)}
+        >
+          <Button
+            type="text"
+            danger
+            aria-label={`Delete ${userName}`}
+            icon={<DeleteOutlined />}
+          />
+        </Popconfirm>
+      </div>
       <Descriptions bordered column={{ xs: 1, sm: 2 }}>
         <Descriptions.Item label="Email">{user.email ?? "-"}</Descriptions.Item>
         <Descriptions.Item label="Age">{user.idade ?? "-"}</Descriptions.Item>
