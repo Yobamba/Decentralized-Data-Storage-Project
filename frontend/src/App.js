@@ -40,9 +40,9 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/animes" element={<Animes />} />
-          <Route path="/animes/:id" element={<Anime />} />
+          <Route path="/anime/:id" element={<Anime />} />
           <Route path="/users" element={<Users />} />
-          <Route path="/users/:id" element={<UserPage />} />
+          <Route path="/user/:id" element={<UserPage />} />
         </Routes>
         <Footer />
       </Router>

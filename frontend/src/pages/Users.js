@@ -99,7 +99,7 @@ export default function App() {
           <Card
             key={user._id}
             className="user-card"
-            title={<Link to={`/users/${user._id}`}>{user.nome}</Link>}
+            title={<Link to={`/user/${user._id}`}>{user.nome}</Link>}
             style={{ width: 300 }}
             actions={[
               <Button

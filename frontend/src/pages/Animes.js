@@ -99,7 +99,7 @@ const Animes = () => {
         {anime.map((item) => (
           <Card
             key={item._id}
-            title={<Link to={`/animes/${item._id}`}>{item.titulo}</Link>}
+            title={<Link to={`/anime/${item._id}`}>{item.titulo}</Link>}
             style={{ width: 300 }}
             actions={[
               <Button
