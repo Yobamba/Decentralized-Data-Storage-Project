@@ -66,12 +66,7 @@ router.get("/", async (req, res) => {
   try {
     const collection = db.collection("anime");
     const [results, total] = await Promise.all([
-      collection
-        .find({})
-        .sort({ id: -1 })
-        .skip(skip)
-        .limit(limit)
-        .toArray(),
+      collection.find({}).sort({ id: -1 }).skip(skip).limit(limit).toArray(),
       collection.countDocuments({}),
     ]);
 
