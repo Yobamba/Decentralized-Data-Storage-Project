@@ -29,6 +29,11 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  *     responses:
  *       '200':
  *         description: A list of anime
+ *         headers:
+ *           X-Total-Count:
+ *             description: Total number of anime
+ *             schema:
+ *               type: integer
  *         content:
  *           application/json:
  *             schema:
@@ -59,14 +64,19 @@ router.get("/", async (req, res) => {
   const skip = (page - 1) * limit;
 
   try {
-    const results = await db
-      .collection("anime")
-      .find({})
-      .sort({ id: -1 })
-      .skip(skip)
-      .limit(limit)
-      .toArray();
+    const collection = db.collection("anime");
+    const [results, total] = await Promise.all([
+      collection
+        .find({})
+        .sort({ id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .toArray(),
+      collection.countDocuments({}),
+    ]);
 
+    res.set("Access-Control-Expose-Headers", "X-Total-Count");
+    res.set("X-Total-Count", String(total));
     res.status(200).send(results);
   } catch (error) {
     console.error(error);
